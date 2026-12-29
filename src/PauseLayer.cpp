@@ -10,7 +10,7 @@ namespace {
             {
                 "PLAYER",
                 {
-                    { "dummy_auto_jump", "AUTO JUMP", "Opcion de prueba sin efecto.", true },
+                    { "opt_noclip", "NOCLIP", "Evita morir por colisiones en PlayLayer.", false },
                     { "dummy_ghost_trail", "GHOST TRAIL", "", false },
                     { "dummy_safe_land", "SAFE LANDING", "Solo cambia el check guardado.", false },
                     { "dummy_fast_respawn", "FAST RESPAWN", "", true },
