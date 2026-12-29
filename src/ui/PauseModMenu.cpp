@@ -5,8 +5,8 @@
 
 using namespace geode::prelude;
 
-bool PauseModMenu::init(std::vector<DummySegment> segments) {
-    m_segments = std::move(segments);
+bool PauseModMenu::init(std::vector<ModTab> tabs) {
+    m_tabs = std::move(tabs);
 
     if (!Popup::init(470.f, 295.f)) {
         return false;
@@ -20,7 +20,7 @@ bool PauseModMenu::init(std::vector<DummySegment> segments) {
     m_pageContainer->setContentSize(panelSize);
     m_mainLayer->addChild(m_pageContainer);
 
-    buildSegmentTabs();
+    buildTabs();
 
     auto navMenu = CCMenu::create();
     navMenu->setPosition({0.f, 0.f});
@@ -52,53 +52,66 @@ bool PauseModMenu::init(std::vector<DummySegment> segments) {
     return true;
 }
 
-void PauseModMenu::buildSegmentTabs() {
+void PauseModMenu::buildTabs() {
     auto panelSize = m_mainLayer->getContentSize();
-    auto segMenu = CCMenu::create();
-    segMenu->setPosition({panelSize.width * 0.5f, panelSize.height - 48.f});
-    m_mainLayer->addChild(segMenu);
+    auto tabMenu = CCMenu::create();
+    tabMenu->setPosition({panelSize.width * 0.5f, panelSize.height - 48.f});
+    m_mainLayer->addChild(tabMenu);
 
-    for (size_t i = 0; i < m_segments.size(); ++i) {
-        auto bg = extension::CCScale9Sprite::create("GJ_button_01.png");
+    for (size_t i = 0; i < m_tabs.size(); ++i) {
+        const char* spriteName = (static_cast<int>(i) == m_activeTab)
+            ? "GJ_button_02.png"
+            : "GJ_button_01.png";
+
+        auto bg = extension::CCScale9Sprite::create(spriteName);
         bg->setContentSize({70.f, 26.f});
 
-        auto title = CCLabelBMFont::create(m_segments[i].title.c_str(), "bigFont.fnt");
+        auto title = CCLabelBMFont::create(m_tabs[i].title.c_str(), "bigFont.fnt");
         title->setScale(0.35f);
         title->setPosition(bg->getContentSize() * 0.5f);
         bg->addChild(title);
 
         auto btn = CCMenuItemSpriteExtra::create(
-            bg, this, menu_selector(PauseModMenu::onSelectSegment)
+            bg, this, menu_selector(PauseModMenu::onSelectTab)
         );
         btn->setTag(static_cast<int>(i));
         btn->setUserObject(bg);
-        segMenu->addChild(btn);
-        m_segmentButtons.push_back(btn);
+        tabMenu->addChild(btn);
+        m_tabButtons.push_back(btn);
     }
 
-    segMenu->alignItemsHorizontallyWithPadding(6.f);
-    refreshSegmentStyles();
+    tabMenu->alignItemsHorizontallyWithPadding(6.f);
 }
 
-void PauseModMenu::refreshSegmentStyles() {
-    for (size_t i = 0; i < m_segmentButtons.size(); ++i) {
-        auto bg = static_cast<extension::CCScale9Sprite*>(m_segmentButtons[i]->getUserObject());
-        bool selected = (static_cast<int>(i) == m_activeSegment);
-        bg->setColor(selected ? ccColor3B{110, 230, 255} : ccColor3B{255, 255, 255});
-        bg->setOpacity(selected ? 255 : 175);
+void PauseModMenu::refreshTabStyles() {
+    for (size_t i = 0; i < m_tabButtons.size(); ++i) {
+        auto btn = m_tabButtons[i];
+        bool selected = (static_cast<int>(i) == m_activeTab);
+        const char* spriteName = selected ? "GJ_button_02.png" : "GJ_button_01.png";
+
+        auto bg = extension::CCScale9Sprite::create(spriteName);
+        bg->setContentSize({70.f, 26.f});
+
+        auto title = CCLabelBMFont::create(m_tabs[i].title.c_str(), "bigFont.fnt");
+        title->setScale(0.35f);
+        title->setPosition(bg->getContentSize() * 0.5f);
+        bg->addChild(title);
+
+        btn->setNormalImage(bg);
+        btn->setUserObject(bg);
     }
 }
 
 void PauseModMenu::rebuildOptionsPage() {
     m_pageContainer->removeAllChildren();
     m_currentPageInfos.clear();
-    refreshSegmentStyles();
+    refreshTabStyles();
 
-    if (m_segments.empty()) {
+    if (m_tabs.empty()) {
         return;
     }
 
-    const auto& options = m_segments[m_activeSegment].options;
+    const auto& options = m_tabs[m_activeTab].options;
     int totalPages = std::max(
         1, static_cast<int>(std::ceil(options.size() / static_cast<double>(ITEMS_PER_PAGE)))
     );
@@ -172,8 +185,8 @@ void PauseModMenu::rebuildOptionsPage() {
     m_nextPageBtn->setEnabled(m_activePage < totalPages - 1);
 }
 
-void PauseModMenu::onSelectSegment(CCObject* sender) {
-    m_activeSegment = sender->getTag();
+void PauseModMenu::onSelectTab(CCObject* sender) {
+    m_activeTab = sender->getTag();
     m_activePage = 0;
     rebuildOptionsPage();
 }
@@ -194,10 +207,10 @@ void PauseModMenu::onToggleCheck(CCObject* sender) {
     auto toggle = static_cast<CCMenuItemToggler*>(sender);
     int optIndex = toggle->getTag();
 
-    if (m_activeSegment < 0 || m_activeSegment >= static_cast<int>(m_segments.size())) {
+    if (m_activeTab < 0 || m_activeTab >= static_cast<int>(m_tabs.size())) {
         return;
     }
-    const auto& options = m_segments[m_activeSegment].options;
+    const auto& options = m_tabs[m_activeTab].options;
     if (optIndex < 0 || optIndex >= static_cast<int>(options.size())) {
         return;
     }
@@ -215,9 +228,9 @@ void PauseModMenu::onShowInfo(CCObject* sender) {
     FLAlertLayer::create(title.c_str(), text.c_str(), "OK")->show();
 }
 
-PauseModMenu* PauseModMenu::create(std::vector<DummySegment> segments) {
+PauseModMenu* PauseModMenu::create(std::vector<ModTab> tabs) {
     auto ret = new PauseModMenu();
-    if (ret && ret->init(std::move(segments))) {
+    if (ret && ret->init(std::move(tabs))) {
         ret->autorelease();
         return ret;
     }
