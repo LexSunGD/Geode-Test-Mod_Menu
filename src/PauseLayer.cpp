@@ -1,4 +1,4 @@
-#include "PauseModMenu.hpp"
+#include "ui/PauseModMenu.hpp"
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PauseLayer.hpp>
 
