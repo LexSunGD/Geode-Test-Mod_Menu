@@ -128,6 +128,7 @@ void PauseModMenu::rebuildOptionsPage() {
     const float colX[2] = { 46.f, panelSize.width * 0.5f + 16.f };
     const float topY = panelSize.height - 90.f;
     const float rowSpacing = 36.f;
+    const float checkScale = 0.75f; // Ajusta aquí el tamaño de los checks
 
     for (int i = startIdx; i < endIdx; ++i) {
         int localIdx = i - startIdx;
@@ -157,6 +158,8 @@ void PauseModMenu::rebuildOptionsPage() {
 
         auto offSpr = CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png");
         auto onSpr  = CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png");
+        offSpr->setScale(checkScale);
+        onSpr->setScale(checkScale);
 
         auto toggle = CCMenuItemToggler::create(
             offSpr, onSpr, this, menu_selector(PauseModMenu::onToggleCheck)
@@ -169,7 +172,7 @@ void PauseModMenu::rebuildOptionsPage() {
         auto label = CCLabelBMFont::create(opt.name.c_str(), "bigFont.fnt");
         label->setScale(0.41f);
         label->setAnchorPoint({0.f, 0.5f});
-        label->setPosition({x + 42.f, y});
+        label->setPosition({x + 40.f, y});
         m_pageContainer->addChild(label);
     }
 
