@@ -20,7 +20,6 @@ namespace {
                     { "dummy_coin_radar", "COIN RADAR", "Aun no conectado a PlayLayer.", false },
                     { "dummy_no_shake", "NO SHAKE", "", false },
                     { "dummy_trail_tint", "TRAIL TINT", "", false },
-                    // Página 2 del segmento PLAYER (> 10 checks)
                     { "dummy_p2_opt1", "EXTRA CHECK 11", "Segunda pagina automatica.", false },
                     { "dummy_p2_opt2", "EXTRA CHECK 12", "", true }
                 }
