@@ -22,7 +22,6 @@ bool PauseModMenu::init(std::vector<DummySegment> segments) {
 
     buildSegmentTabs();
 
-    // Controles de paginación (solo visibles si el segmento supera 10 checks)
     auto navMenu = CCMenu::create();
     navMenu->setPosition({0.f, 0.f});
     m_mainLayer->addChild(navMenu);
@@ -119,7 +118,7 @@ void PauseModMenu::rebuildOptionsPage() {
 
     for (int i = startIdx; i < endIdx; ++i) {
         int localIdx = i - startIdx;
-        int col = localIdx / 5; // 0..4 izquierda, 5..9 derecha
+        int col = localIdx / 5;
         int row = localIdx % 5;
 
         float x = colX[col];
@@ -128,7 +127,6 @@ void PauseModMenu::rebuildOptionsPage() {
         const auto& opt = options[i];
         bool checked = Mod::get()->getSavedValue<bool>(opt.id, opt.defaultState);
 
-        // Botón (i) si la opción tiene descripción
         if (!opt.info.empty()) {
             int infoIdx = static_cast<int>(m_currentPageInfos.size());
             m_currentPageInfos.push_back({ opt.name, opt.info });
@@ -144,7 +142,6 @@ void PauseModMenu::rebuildOptionsPage() {
             listMenu->addChild(infoBtn);
         }
 
-        // Check activado / desactivado
         auto offSpr = CCSprite::createWithSpriteFrameName("GJ_checkOff_001.png");
         auto onSpr  = CCSprite::createWithSpriteFrameName("GJ_checkOn_001.png");
 
@@ -152,11 +149,10 @@ void PauseModMenu::rebuildOptionsPage() {
             offSpr, onSpr, this, menu_selector(PauseModMenu::onToggleCheck)
         );
         toggle->toggle(checked);
-        toggle->setTag(i); // Índice dentro de m_segments[m_activeSegment].options
+        toggle->setTag(i);
         toggle->setPosition({x + 18.f, y});
         listMenu->addChild(toggle);
 
-        // Nombre de la opción
         auto label = CCLabelBMFont::create(opt.name.c_str(), "bigFont.fnt");
         label->setScale(0.41f);
         label->setAnchorPoint({0.f, 0.5f});
@@ -206,7 +202,6 @@ void PauseModMenu::onToggleCheck(CCObject* sender) {
         return;
     }
 
-    // En cocos2d el callback se dispara antes de invertir el estado visual final
     bool nextState = !toggle->isToggled();
     Mod::get()->setSavedValue<bool>(options[optIndex].id, nextState);
 }
