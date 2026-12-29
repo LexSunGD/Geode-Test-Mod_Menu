@@ -1,0 +1,17 @@
+{
+	"geode": "6.2.0",
+	"gd": {
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
+	},
+	"id": "lexsungd.mod_menu",
+	"version": "1.0.0",
+	"name": "0Mod Menu",
+	"developer": "LexSunGD",
+	"description": "description.",
+	"repository": "github.com",
+	"tags": [],
+	"settings": {}
+}
