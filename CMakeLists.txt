@@ -11,9 +11,10 @@ set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 project(PauseModMenu VERSION 1.0.0)
 
 add_library(${PROJECT_NAME} SHARED
-    src/PauseModMenu.hpp
-    src/PauseModMenu.cpp
     src/PauseLayer.cpp
+    src/ui/PauseModMenu.hpp
+    src/ui/PauseModMenu.cpp
+    src/hooks/PlayLayer.cpp
     # Add any extra C++ source files here
 )
 
