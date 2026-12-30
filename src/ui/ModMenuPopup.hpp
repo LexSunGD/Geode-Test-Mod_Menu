@@ -1,5 +1,6 @@
 #pragma once
 
+#include <Geode/binding/FLAlertLayer.hpp>
 #include <Geode/ui/Popup.hpp>
 #include <string>
 #include <utility>
@@ -17,7 +18,7 @@ struct ModTab {
     std::vector<ModOption> options;
 };
 
-class ModMenuPopup : public geode::Popup, public cocos2d::FLAlertProtocol {
+class ModMenuPopup : public geode::Popup, public FLAlertLayerProtocol {
 protected:
     static constexpr int ITEMS_PER_PAGE = 10;
 
