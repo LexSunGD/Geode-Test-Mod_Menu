@@ -15,7 +15,7 @@ inline std::vector<ModTab> buildModTabs() {
                 { "opt_lock_rot", "LOCK ROTATION", "Placeholder visual.", false },
                 { "opt_mini_aura", "MINI AURA", "", false },
                 { "opt_wave_pulse", "WAVE PULSE", "", true },
-                { "opt_coin_radar", "COIN RADAR", "Aun ño conectado a PlayLayer.", false },
+                { "opt_coin_radar", "COIN RADAR", "Aun no conectado a PlayLayer.", false },
                 { "opt_no_shake", "NO SHAKE", "", false },
                 { "opt_trail_tint", "TRAIL TINT", "", false },
                 { "opt_extra_11", "EXTRA CHECK 11", "Segunda pagina automatica.", false },
@@ -31,15 +31,15 @@ inline std::vector<ModTab> buildModTabs() {
             }
         },
         {
-            "PRACTICE",
+            "BYPASS",
             {
-                { "opt_auto_check", "AUTO CHECKPOINT", "", true },
-                { "opt_hide_lines", "HIDE LINES", "Ejemplo de info.", false }
+                { "opt_unlock_all_icons", "UNLOCK ALL ICONS", "", true },
+                { "opt_unlock_all_colors", "UNLOCK ALL COLORS", "ñ", false }
             }
         },
         { "EDITOR", {} },
         { "AUDIO", {} },
         { "OTHER", {} },
-        { "Test", {} }
+        { "Tets", {} }
     };
 }
