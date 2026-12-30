@@ -8,6 +8,7 @@ inline std::vector<ModTab> buildModTabs() {
         {
             "PLAYER",
             {
+                { "opt_safe_mode", "SAFE MODE", "Safe Mode.", false },
                 { "opt_noclip", "NOCLIP", "Evita morir por colisiones en PlayLayer.", false },
                 { "opt_ghost_trail", "GHOST TRAIL", "", false },
                 { "opt_safe_land", "SAFE LANDING", "Solo cambia el check guardado.", false },
@@ -39,7 +40,6 @@ inline std::vector<ModTab> buildModTabs() {
         },
         { "EDITOR", {} },
         { "AUDIO", {} },
-        { "OTHER", {} },
-        { "Tets", {} }
+        { "OTHER", {} }
     };
 }
