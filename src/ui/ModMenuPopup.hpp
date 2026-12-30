@@ -11,6 +11,7 @@ struct ModOption {
     std::string name;
     std::string info;
     bool defaultState = false;
+    bool isCheat = false;
 };
 
 struct ModTab {
@@ -20,11 +21,19 @@ struct ModTab {
 
 class ModMenuPopup : public geode::Popup, public FLAlertLayerProtocol {
 protected:
+    enum class ResetMode {
+        None,
+        All,
+        Tab,
+        Cheats
+    };
+
     static constexpr int ITEMS_PER_PAGE = 10;
 
     std::vector<ModTab> m_tabs;
     int m_activeTab = 0;
     int m_activePage = 0;
+    ResetMode m_pendingResetMode = ResetMode::None;
 
     std::vector<std::pair<std::string, std::string>> m_currentPageInfos;
 
@@ -44,6 +53,7 @@ protected:
     void onNextPage(cocos2d::CCObject* sender);
     void onResetAllDefaults(cocos2d::CCObject* sender);
     void onResetTabDefaults(cocos2d::CCObject* sender);
+    void onDisableCheats(cocos2d::CCObject* sender);
     void FLAlert_Clicked(FLAlertLayer* layer, bool btn2) override;
     void onToggleCheck(cocos2d::CCObject* sender);
     void onShowInfo(cocos2d::CCObject* sender);
