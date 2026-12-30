@@ -5,6 +5,20 @@
 
 using namespace geode::prelude;
 
+namespace {
+    extension::CCScale9Sprite* createResetButtonBg(const char* text, const cocos2d::CCSize& size) {
+        auto bg = extension::CCScale9Sprite::create("GJ_button_04.png");
+        bg->setContentSize(size);
+
+        auto label = CCLabelBMFont::create(text, "bigFont.fnt");
+        label->setScale(0.30f);
+        label->setPosition(size * 0.5f);
+        bg->addChild(label);
+
+        return bg;
+    }
+}
+
 bool ModMenuPopup::init(std::vector<ModTab> tabs) {
     m_tabs = std::move(tabs);
 
@@ -15,6 +29,8 @@ bool ModMenuPopup::init(std::vector<ModTab> tabs) {
     this->setTitle("MOD MENU");
 
     auto panelSize = m_mainLayer->getContentSize();
+    float centerX = panelSize.width * 0.5f;
+    float bottomY = 24.f;
 
     m_pageContainer = CCNode::create();
     m_pageContainer->setContentSize(panelSize);
@@ -26,26 +42,42 @@ bool ModMenuPopup::init(std::vector<ModTab> tabs) {
     navMenu->setPosition({0.f, 0.f});
     m_mainLayer->addChild(navMenu);
 
+    // Botones de reinicio en la esquina inferior izquierda (uno al lado del otro)
+    auto resetAllBg = createResetButtonBg("DEFAULT ALL", {76.f, 23.f});
+    auto resetAllBtn = CCMenuItemSpriteExtra::create(
+        resetAllBg, this, menu_selector(ModMenuPopup::onResetAllDefaults)
+    );
+    resetAllBtn->setPosition({60.f, bottomY});
+    navMenu->addChild(resetAllBtn);
+
+    auto resetTabBg = createResetButtonBg("DEFAULT TAB", {76.f, 23.f});
+    auto resetTabBtn = CCMenuItemSpriteExtra::create(
+        resetTabBg, this, menu_selector(ModMenuPopup::onResetTabDefaults)
+    );
+    resetTabBtn->setPosition({144.f, bottomY});
+    navMenu->addChild(resetTabBtn);
+
+    // Flechas mas pegadas al contador para dejar espacio a los botones Default
     auto prevSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
-    prevSpr->setScale(0.65f);
+    prevSpr->setScale(0.60f);
     m_prevPageBtn = CCMenuItemSpriteExtra::create(
         prevSpr, this, menu_selector(ModMenuPopup::onPrevPage)
     );
-    m_prevPageBtn->setPosition({panelSize.width * 0.5f - 75.f, 24.f});
+    m_prevPageBtn->setPosition({centerX - 46.f, bottomY});
     navMenu->addChild(m_prevPageBtn);
 
     m_pageCounterLabel = CCLabelBMFont::create("1 / 1", "bigFont.fnt");
     m_pageCounterLabel->setScale(0.45f);
-    m_pageCounterLabel->setPosition({panelSize.width * 0.5f, 24.f});
+    m_pageCounterLabel->setPosition({centerX, bottomY});
     m_mainLayer->addChild(m_pageCounterLabel);
 
     auto nextSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
     nextSpr->setFlipX(true);
-    nextSpr->setScale(0.65f);
+    nextSpr->setScale(0.60f);
     m_nextPageBtn = CCMenuItemSpriteExtra::create(
         nextSpr, this, menu_selector(ModMenuPopup::onNextPage)
     );
-    m_nextPageBtn->setPosition({panelSize.width * 0.5f + 75.f, 24.f});
+    m_nextPageBtn->setPosition({centerX + 46.f, bottomY});
     navMenu->addChild(m_nextPageBtn);
 
     rebuildOptionsPage();
@@ -203,6 +235,42 @@ void ModMenuPopup::onPrevPage(CCObject*) {
 
 void ModMenuPopup::onNextPage(CCObject*) {
     ++m_activePage;
+    rebuildOptionsPage();
+}
+
+void ModMenuPopup::onResetAllDefaults(CCObject*) {
+    auto alert = FLAlertLayer::create(
+        this,
+        "Default All",
+        "Reset <cy>all</c> options across all tabs to their default values?",
+        "Cancel",
+        "Reset",
+        340.f
+    );
+    alert->show();
+}
+
+void ModMenuPopup::onResetTabDefaults(CCObject*) {
+    if (m_activeTab < 0 || m_activeTab >= static_cast<int>(m_tabs.size())) {
+        return;
+    }
+
+    for (const auto& opt : m_tabs[m_activeTab].options) {
+        Mod::get()->setSavedValue<bool>(opt.id, opt.defaultState);
+    }
+    rebuildOptionsPage();
+}
+
+void ModMenuPopup::FLAlert_Clicked(FLAlertLayer*, bool btn2) {
+    if (!btn2) {
+        return;
+    }
+
+    for (const auto& tab : m_tabs) {
+        for (const auto& opt : tab.options) {
+            Mod::get()->setSavedValue<bool>(opt.id, opt.defaultState);
+        }
+    }
     rebuildOptionsPage();
 }
 
