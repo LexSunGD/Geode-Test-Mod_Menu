@@ -7,20 +7,21 @@ inline std::vector<ModTab> buildModTabs() {
     return {
         {
             "PLAYER",
-            {
-                { "opt_safe_mode", "SAFE MODE", "Safe Mode.", false },
-                { "opt_noclip", "NOCLIP", "Evita morir por colisiones en PlayLayer.", false },
-                { "opt_ghost_trail", "GHOST TRAIL", "", false },
-                { "opt_safe_land", "SAFE LANDING", "Solo cambia el check guardado.", false },
-                { "opt_fast_respawn", "FAST RESPAWN", "", true },
-                { "opt_lock_rot", "LOCK ROTATION", "Placeholder visual.", false },
-                { "opt_mini_aura", "MINI AURA", "", false },
-                { "opt_wave_pulse", "WAVE PULSE", "", true },
-                { "opt_coin_radar", "COIN RADAR", "Aun no conectado a PlayLayer.", false },
-                { "opt_no_shake", "NO SHAKE", "", false },
-                { "opt_trail_tint", "TRAIL TINT", "", false },
-                { "opt_extra_11", "EXTRA CHECK 11", "Segunda pagina automatica.", false },
-                { "opt_extra_12", "EXTRA CHECK 12", "", true }
+            {   
+                { "opt_safe_mode", "Safe Mode", "Disables level completion.", false },
+                { "opt_noclip", "Noclip", "Prevent you from dying.", false },
+                { "opt_no_solids", "No Solids", "Deactivates any solid object.", false },
+                { "opt_no_spikes", "No Spikes", "Deactivates any hazard object.", false },
+                { "opt_disable_portals", "Disable Portals", "Deactivates any portal object.", false },
+        
+                { "opt_auto_safe_mode", "Auto Safe Mode", "Automatically activates Safe Mode when detects cheats.", true },
+                { "opt_jump_hack", "Jump Hack", "Removes the jump limit.", false },
+                { "opt_passable_solids", "Passable Solids", "Makes passable any solids blocks.", false },
+                { "opt_deadly_solids", "Deadly Solids", "Makes deadly any solid blocks", false },
+                { "opt_no_mirror_portal", "No Mirror Portals", "Deactivates any mirror portal.", false },
+        
+                { "opt_mini_aura", "Mini Aura", "", true },
+                { "opt_wave_slide", "Wave Slide", "Makes the wave slide in solid blocks.", false }
             }
         },
         {
