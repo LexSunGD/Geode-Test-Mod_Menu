@@ -12,10 +12,12 @@ class $modify(ModPlayLayer, PlayLayer) {
         PlayLayer::destroyPlayer(player, object);
     }
 
-    void levelComplete() {
+    // Evita congelar levelComplete(); en su lugar, si safe mode está activo,
+    // marca como práctica o bloquea solo el guardado de estadísticas/récord.
+    void showNewBest(bool p0, int p1, int p2, bool p3, bool p4, bool p5) {
         if (isSafeModeActive()) {
             return;
         }
-        PlayLayer::levelComplete();
+        PlayLayer::showNewBest(p0, p1, p2, p3, p4, p5);
     }
 };
