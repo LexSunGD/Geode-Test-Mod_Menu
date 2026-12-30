@@ -1,3 +1,4 @@
+#include "../options/ModOptions.hpp"
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 
@@ -9,5 +10,12 @@ class $modify(ModPlayLayer, PlayLayer) {
             return;
         }
         PlayLayer::destroyPlayer(player, object);
+    }
+
+    void levelComplete() {
+        if (isSafeModeActive()) {
+            return;
+        }
+        PlayLayer::levelComplete();
     }
 };
