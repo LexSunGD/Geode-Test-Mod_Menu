@@ -17,7 +17,7 @@ struct ModTab {
     std::vector<ModOption> options;
 };
 
-class ModMenuPopup : public geode::Popup {
+class ModMenuPopup : public geode::Popup, public cocos2d::FLAlertProtocol {
 protected:
     static constexpr int ITEMS_PER_PAGE = 10;
 
@@ -41,6 +41,9 @@ protected:
     void onSelectTab(cocos2d::CCObject* sender);
     void onPrevPage(cocos2d::CCObject* sender);
     void onNextPage(cocos2d::CCObject* sender);
+    void onResetAllDefaults(cocos2d::CCObject* sender);
+    void onResetTabDefaults(cocos2d::CCObject* sender);
+    void FLAlert_Clicked(FLAlertLayer* layer, bool btn2) override;
     void onToggleCheck(cocos2d::CCObject* sender);
     void onShowInfo(cocos2d::CCObject* sender);
 
