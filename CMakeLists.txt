@@ -8,13 +8,15 @@ else()
 endif()
 set(CMAKE_CXX_VISIBILITY_PRESET hidden)
 
-project(PauseModMenu VERSION 1.0.0)
+project(ModMenu VERSION 1.0.0)
 
 add_library(${PROJECT_NAME} SHARED
-    src/PauseLayer.cpp
-    src/ui/PauseModMenu.hpp
-    src/ui/PauseModMenu.cpp
+    src/main.cpp
+    src/Options/ModOptions.hpp
     src/hooks/PlayLayer.cpp
+    src/hooks/GameManager.cpp
+    src/ui/ModMenuPopup.hpp
+    src/ui/ModMenuPopup.cpp
     # Add any extra C++ source files here
 )
 
