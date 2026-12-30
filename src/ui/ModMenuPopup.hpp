@@ -17,7 +17,7 @@ struct ModTab {
     std::vector<ModOption> options;
 };
 
-class PauseModMenu : public geode::Popup {
+class ModMenuPopup : public geode::Popup {
 protected:
     static constexpr int ITEMS_PER_PAGE = 10;
 
@@ -45,5 +45,5 @@ protected:
     void onShowInfo(cocos2d::CCObject* sender);
 
 public:
-    static PauseModMenu* create(std::vector<ModTab> tabs);
+    static ModMenuPopup* create(std::vector<ModTab> tabs);
 };
