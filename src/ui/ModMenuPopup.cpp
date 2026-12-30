@@ -1,4 +1,5 @@
 #include "ModMenuPopup.hpp"
+#include "../options/ModOptions.hpp"
 #include <Geode/Geode.hpp>
 #include <algorithm>
 #include <cmath>
@@ -6,12 +7,17 @@
 using namespace geode::prelude;
 
 namespace {
-    extension::CCScale9Sprite* createResetButtonBg(const char* text, const cocos2d::CCSize& size) {
-        auto bg = extension::CCScale9Sprite::create("GJ_button_04.png");
+    extension::CCScale9Sprite* createResetButtonBg(
+        const char* spriteName,
+        const char* text,
+        const cocos2d::CCSize& size,
+        float labelScale = 0.28f
+    ) {
+        auto bg = extension::CCScale9Sprite::create(spriteName);
         bg->setContentSize(size);
 
         auto label = CCLabelBMFont::create(text, "bigFont.fnt");
-        label->setScale(0.30f);
+        label->setScale(labelScale);
         label->setPosition(size * 0.5f);
         bg->addChild(label);
 
@@ -42,28 +48,28 @@ bool ModMenuPopup::init(std::vector<ModTab> tabs) {
     navMenu->setPosition({0.f, 0.f});
     m_mainLayer->addChild(navMenu);
 
-    // Botones de reinicio en la esquina inferior izquierda (uno al lado del otro)
-    auto resetAllBg = createResetButtonBg("DEFAULT ALL", {76.f, 23.f});
+    // Esquina inferior izquierda: DEFAULT ALL y DEFAULT TAB
+    auto resetAllBg = createResetButtonBg("GJ_button_04.png", "DEFAULT ALL", {66.f, 22.f});
     auto resetAllBtn = CCMenuItemSpriteExtra::create(
         resetAllBg, this, menu_selector(ModMenuPopup::onResetAllDefaults)
     );
-    resetAllBtn->setPosition({60.f, bottomY});
+    resetAllBtn->setPosition({46.f, bottomY});
     navMenu->addChild(resetAllBtn);
 
-    auto resetTabBg = createResetButtonBg("DEFAULT TAB", {76.f, 23.f});
+    auto resetTabBg = createResetButtonBg("GJ_button_04.png", "DEFAULT TAB", {66.f, 22.f});
     auto resetTabBtn = CCMenuItemSpriteExtra::create(
         resetTabBg, this, menu_selector(ModMenuPopup::onResetTabDefaults)
     );
-    resetTabBtn->setPosition({144.f, bottomY});
+    resetTabBtn->setPosition({118.f, bottomY});
     navMenu->addChild(resetTabBtn);
 
-    // Flechas mas pegadas al contador para dejar espacio a los botones Default
+    // Flechas pegadas al contador
     auto prevSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
     prevSpr->setScale(0.60f);
     m_prevPageBtn = CCMenuItemSpriteExtra::create(
         prevSpr, this, menu_selector(ModMenuPopup::onPrevPage)
     );
-    m_prevPageBtn->setPosition({centerX - 46.f, bottomY});
+    m_prevPageBtn->setPosition({centerX - 42.f, bottomY});
     navMenu->addChild(m_prevPageBtn);
 
     m_pageCounterLabel = CCLabelBMFont::create("1 / 1", "bigFont.fnt");
@@ -77,8 +83,18 @@ bool ModMenuPopup::init(std::vector<ModTab> tabs) {
     m_nextPageBtn = CCMenuItemSpriteExtra::create(
         nextSpr, this, menu_selector(ModMenuPopup::onNextPage)
     );
-    m_nextPageBtn->setPosition({centerX + 46.f, bottomY});
+    m_nextPageBtn->setPosition({centerX + 42.f, bottomY});
     navMenu->addChild(m_nextPageBtn);
+
+    // Esquina inferior derecha: Disable cheat options
+    auto disableCheatsBg = createResetButtonBg(
+        "GJ_button_03.png", "DISABLE CHEATS", {106.f, 22.f}, 0.25f
+    );
+    auto disableCheatsBtn = CCMenuItemSpriteExtra::create(
+        disableCheatsBg, this, menu_selector(ModMenuPopup::onDisableCheats)
+    );
+    disableCheatsBtn->setPosition({panelSize.width - 66.f, bottomY});
+    navMenu->addChild(disableCheatsBtn);
 
     rebuildOptionsPage();
     return true;
@@ -205,6 +221,9 @@ void ModMenuPopup::rebuildOptionsPage() {
         label->setScale(0.41f);
         label->setAnchorPoint({0.f, 0.5f});
         label->setPosition({x + 40.f, y});
+        if (opt.isCheat) {
+            label->setColor({255, 70, 70});
+        }
         m_pageContainer->addChild(label);
     }
 
@@ -239,6 +258,7 @@ void ModMenuPopup::onNextPage(CCObject*) {
 }
 
 void ModMenuPopup::onResetAllDefaults(CCObject*) {
+    m_pendingResetMode = ResetMode::All;
     auto alert = FLAlertLayer::create(
         this,
         "Default All",
@@ -255,23 +275,69 @@ void ModMenuPopup::onResetTabDefaults(CCObject*) {
         return;
     }
 
-    for (const auto& opt : m_tabs[m_activeTab].options) {
-        Mod::get()->setSavedValue<bool>(opt.id, opt.defaultState);
-    }
-    rebuildOptionsPage();
+    m_pendingResetMode = ResetMode::Tab;
+    std::string desc = fmt::format(
+        "Reset all options in <cy>{}</c> to their default values?",
+        m_tabs[m_activeTab].title
+    );
+
+    auto alert = FLAlertLayer::create(
+        this,
+        "Default Tab",
+        desc,
+        "Cancel",
+        "Reset",
+        340.f
+    );
+    alert->show();
+}
+
+void ModMenuPopup::onDisableCheats(CCObject*) {
+    m_pendingResetMode = ResetMode::Cheats;
+    auto alert = FLAlertLayer::create(
+        this,
+        "Disable Cheat Options",
+        "Turn <cr>off</c> all options marked as cheats?",
+        "Cancel",
+        "Disable",
+        340.f
+    );
+    alert->show();
 }
 
 void ModMenuPopup::FLAlert_Clicked(FLAlertLayer*, bool btn2) {
+    ResetMode mode = m_pendingResetMode;
+    m_pendingResetMode = ResetMode::None;
+
     if (!btn2) {
         return;
     }
 
-    for (const auto& tab : m_tabs) {
-        for (const auto& opt : tab.options) {
+    if (mode == ResetMode::All) {
+        for (const auto& tab : m_tabs) {
+            for (const auto& opt : tab.options) {
+                Mod::get()->setSavedValue<bool>(opt.id, opt.defaultState);
+            }
+        }
+        rebuildOptionsPage();
+    } else if (mode == ResetMode::Tab) {
+        if (m_activeTab < 0 || m_activeTab >= static_cast<int>(m_tabs.size())) {
+            return;
+        }
+        for (const auto& opt : m_tabs[m_activeTab].options) {
             Mod::get()->setSavedValue<bool>(opt.id, opt.defaultState);
         }
+        rebuildOptionsPage();
+    } else if (mode == ResetMode::Cheats) {
+        for (const auto& tab : m_tabs) {
+            for (const auto& opt : tab.options) {
+                if (opt.isCheat) {
+                    Mod::get()->setSavedValue<bool>(opt.id, false);
+                }
+            }
+        }
+        rebuildOptionsPage();
     }
-    rebuildOptionsPage();
 }
 
 void ModMenuPopup::onToggleCheck(CCObject* sender) {
