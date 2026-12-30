@@ -12,7 +12,7 @@ project(ModMenu VERSION 1.0.0)
 
 add_library(${PROJECT_NAME} SHARED
     src/main.cpp
-    src/Options/ModOptions.hpp
+    src/options/ModOptions.hpp
     src/hooks/PlayLayer.cpp
     src/hooks/GameManager.cpp
     src/ui/ModMenuPopup.hpp
