@@ -1,18 +1,18 @@
-#include "PauseModMenu.hpp"
+#include "ModMenuPopup.hpp"
 #include <Geode/Geode.hpp>
 #include <algorithm>
 #include <cmath>
 
 using namespace geode::prelude;
 
-bool PauseModMenu::init(std::vector<ModTab> tabs) {
+bool ModMenuPopup::init(std::vector<ModTab> tabs) {
     m_tabs = std::move(tabs);
 
     if (!Popup::init(470.f, 295.f)) {
         return false;
     }
 
-    this->setTitle("PAUSE MOD MENU");
+    this->setTitle("MOD MENU");
 
     auto panelSize = m_mainLayer->getContentSize();
 
@@ -29,7 +29,7 @@ bool PauseModMenu::init(std::vector<ModTab> tabs) {
     auto prevSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
     prevSpr->setScale(0.65f);
     m_prevPageBtn = CCMenuItemSpriteExtra::create(
-        prevSpr, this, menu_selector(PauseModMenu::onPrevPage)
+        prevSpr, this, menu_selector(ModMenuPopup::onPrevPage)
     );
     m_prevPageBtn->setPosition({panelSize.width * 0.5f - 75.f, 24.f});
     navMenu->addChild(m_prevPageBtn);
@@ -43,7 +43,7 @@ bool PauseModMenu::init(std::vector<ModTab> tabs) {
     nextSpr->setFlipX(true);
     nextSpr->setScale(0.65f);
     m_nextPageBtn = CCMenuItemSpriteExtra::create(
-        nextSpr, this, menu_selector(PauseModMenu::onNextPage)
+        nextSpr, this, menu_selector(ModMenuPopup::onNextPage)
     );
     m_nextPageBtn->setPosition({panelSize.width * 0.5f + 75.f, 24.f});
     navMenu->addChild(m_nextPageBtn);
@@ -52,7 +52,7 @@ bool PauseModMenu::init(std::vector<ModTab> tabs) {
     return true;
 }
 
-void PauseModMenu::buildTabs() {
+void ModMenuPopup::buildTabs() {
     auto panelSize = m_mainLayer->getContentSize();
     auto tabMenu = CCMenu::create();
     tabMenu->setPosition({panelSize.width * 0.5f, panelSize.height - 48.f});
@@ -72,7 +72,7 @@ void PauseModMenu::buildTabs() {
         bg->addChild(title);
 
         auto btn = CCMenuItemSpriteExtra::create(
-            bg, this, menu_selector(PauseModMenu::onSelectTab)
+            bg, this, menu_selector(ModMenuPopup::onSelectTab)
         );
         btn->setTag(static_cast<int>(i));
         btn->setUserObject(bg);
@@ -83,7 +83,7 @@ void PauseModMenu::buildTabs() {
     tabMenu->alignItemsHorizontallyWithPadding(6.f);
 }
 
-void PauseModMenu::refreshTabStyles() {
+void ModMenuPopup::refreshTabStyles() {
     for (size_t i = 0; i < m_tabButtons.size(); ++i) {
         auto btn = m_tabButtons[i];
         bool selected = (static_cast<int>(i) == m_activeTab);
@@ -102,7 +102,7 @@ void PauseModMenu::refreshTabStyles() {
     }
 }
 
-void PauseModMenu::rebuildOptionsPage() {
+void ModMenuPopup::rebuildOptionsPage() {
     m_pageContainer->removeAllChildren();
     m_currentPageInfos.clear();
     refreshTabStyles();
@@ -128,7 +128,7 @@ void PauseModMenu::rebuildOptionsPage() {
     const float colX[2] = { 46.f, panelSize.width * 0.5f + 16.f };
     const float topY = panelSize.height - 90.f;
     const float rowSpacing = 36.f;
-    const float checkScale = 0.75f; // Ajusta aquí el tamaño de los checks
+    const float checkScale = 0.75f;
 
     for (int i = startIdx; i < endIdx; ++i) {
         int localIdx = i - startIdx;
@@ -149,7 +149,7 @@ void PauseModMenu::rebuildOptionsPage() {
             infoSpr->setScale(0.55f);
 
             auto infoBtn = CCMenuItemSpriteExtra::create(
-                infoSpr, this, menu_selector(PauseModMenu::onShowInfo)
+                infoSpr, this, menu_selector(ModMenuPopup::onShowInfo)
             );
             infoBtn->setTag(infoIdx);
             infoBtn->setPosition({x, y + 14.f});
@@ -162,7 +162,7 @@ void PauseModMenu::rebuildOptionsPage() {
         onSpr->setScale(checkScale);
 
         auto toggle = CCMenuItemToggler::create(
-            offSpr, onSpr, this, menu_selector(PauseModMenu::onToggleCheck)
+            offSpr, onSpr, this, menu_selector(ModMenuPopup::onToggleCheck)
         );
         toggle->toggle(checked);
         toggle->setTag(i);
@@ -188,25 +188,25 @@ void PauseModMenu::rebuildOptionsPage() {
     m_nextPageBtn->setEnabled(m_activePage < totalPages - 1);
 }
 
-void PauseModMenu::onSelectTab(CCObject* sender) {
+void ModMenuPopup::onSelectTab(CCObject* sender) {
     m_activeTab = sender->getTag();
     m_activePage = 0;
     rebuildOptionsPage();
 }
 
-void PauseModMenu::onPrevPage(CCObject*) {
+void ModMenuPopup::onPrevPage(CCObject*) {
     if (m_activePage > 0) {
         --m_activePage;
         rebuildOptionsPage();
     }
 }
 
-void PauseModMenu::onNextPage(CCObject*) {
+void ModMenuPopup::onNextPage(CCObject*) {
     ++m_activePage;
     rebuildOptionsPage();
 }
 
-void PauseModMenu::onToggleCheck(CCObject* sender) {
+void ModMenuPopup::onToggleCheck(CCObject* sender) {
     auto toggle = static_cast<CCMenuItemToggler*>(sender);
     int optIndex = toggle->getTag();
 
@@ -222,7 +222,7 @@ void PauseModMenu::onToggleCheck(CCObject* sender) {
     Mod::get()->setSavedValue<bool>(options[optIndex].id, nextState);
 }
 
-void PauseModMenu::onShowInfo(CCObject* sender) {
+void ModMenuPopup::onShowInfo(CCObject* sender) {
     int idx = sender->getTag();
     if (idx < 0 || idx >= static_cast<int>(m_currentPageInfos.size())) {
         return;
@@ -231,8 +231,8 @@ void PauseModMenu::onShowInfo(CCObject* sender) {
     FLAlertLayer::create(title.c_str(), text.c_str(), "OK")->show();
 }
 
-PauseModMenu* PauseModMenu::create(std::vector<ModTab> tabs) {
-    auto ret = new PauseModMenu();
+ModMenuPopup* ModMenuPopup::create(std::vector<ModTab> tabs) {
+    auto ret = new ModMenuPopup();
     if (ret && ret->init(std::move(tabs))) {
         ret->autorelease();
         return ret;
