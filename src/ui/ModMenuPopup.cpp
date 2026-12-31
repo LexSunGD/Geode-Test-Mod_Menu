@@ -1,5 +1,4 @@
 #include "ModMenuPopup.hpp"
-#include "../options/ModOptions.hpp"
 #include <Geode/Geode.hpp>
 #include <algorithm>
 #include <cmath>
@@ -7,7 +6,7 @@
 using namespace geode::prelude;
 
 namespace {
-    extension::CCScale9Sprite* createResetButtonBg(
+    extension::CCScale9Sprite* createActionButtonBg(
         const char* spriteName,
         const char* text,
         const cocos2d::CCSize& size,
@@ -48,20 +47,15 @@ bool ModMenuPopup::init(std::vector<ModTab> tabs) {
     navMenu->setPosition({0.f, 0.f});
     m_mainLayer->addChild(navMenu);
 
-    // Esquina inferior izquierda: DEFAULT ALL y DEFAULT TAB
-    auto resetAllBg = createResetButtonBg("GJ_button_04.png", "DEFAULT ALL", {66.f, 22.f});
-    auto resetAllBtn = CCMenuItemSpriteExtra::create(
-        resetAllBg, this, menu_selector(ModMenuPopup::onResetAllDefaults)
+    // Esquina inferior izquierda: DISABLE CHEATS
+    auto disableCheatsBg = createActionButtonBg(
+        "GJ_button_03.png", "DISABLE CHEATS", {104.f, 22.f}, 0.25f
     );
-    resetAllBtn->setPosition({46.f, bottomY});
-    navMenu->addChild(resetAllBtn);
-
-    auto resetTabBg = createResetButtonBg("GJ_button_04.png", "DEFAULT TAB", {66.f, 22.f});
-    auto resetTabBtn = CCMenuItemSpriteExtra::create(
-        resetTabBg, this, menu_selector(ModMenuPopup::onResetTabDefaults)
+    auto disableCheatsBtn = CCMenuItemSpriteExtra::create(
+        disableCheatsBg, this, menu_selector(ModMenuPopup::onDisableCheats)
     );
-    resetTabBtn->setPosition({118.f, bottomY});
-    navMenu->addChild(resetTabBtn);
+    disableCheatsBtn->setPosition({72.f, bottomY});
+    navMenu->addChild(disableCheatsBtn);
 
     // Flechas pegadas al contador
     auto prevSpr = CCSprite::createWithSpriteFrameName("GJ_arrow_01_001.png");
@@ -86,15 +80,15 @@ bool ModMenuPopup::init(std::vector<ModTab> tabs) {
     m_nextPageBtn->setPosition({centerX + 42.f, bottomY});
     navMenu->addChild(m_nextPageBtn);
 
-    // Esquina inferior derecha: Disable cheat options
-    auto disableCheatsBg = createResetButtonBg(
-        "GJ_button_03.png", "DISABLE CHEATS", {106.f, 22.f}, 0.25f
+    // Esquina inferior derecha: DEFAULT ALL (más grande para asimetría)
+    auto resetAllBg = createActionButtonBg(
+        "GJ_button_04.png", "DEFAULT ALL", {96.f, 26.f}, 0.31f
     );
-    auto disableCheatsBtn = CCMenuItemSpriteExtra::create(
-        disableCheatsBg, this, menu_selector(ModMenuPopup::onDisableCheats)
+    auto resetAllBtn = CCMenuItemSpriteExtra::create(
+        resetAllBg, this, menu_selector(ModMenuPopup::onResetAllDefaults)
     );
-    disableCheatsBtn->setPosition({panelSize.width - 66.f, bottomY});
-    navMenu->addChild(disableCheatsBtn);
+    resetAllBtn->setPosition({panelSize.width - 68.f, bottomY});
+    navMenu->addChild(resetAllBtn);
 
     rebuildOptionsPage();
     return true;
@@ -270,28 +264,6 @@ void ModMenuPopup::onResetAllDefaults(CCObject*) {
     alert->show();
 }
 
-void ModMenuPopup::onResetTabDefaults(CCObject*) {
-    if (m_activeTab < 0 || m_activeTab >= static_cast<int>(m_tabs.size())) {
-        return;
-    }
-
-    m_pendingResetMode = ResetMode::Tab;
-    std::string desc = fmt::format(
-        "Reset all options in <cy>{}</c> to their default values?",
-        m_tabs[m_activeTab].title
-    );
-
-    auto alert = FLAlertLayer::create(
-        this,
-        "Default Tab",
-        desc,
-        "Cancel",
-        "Reset",
-        340.f
-    );
-    alert->show();
-}
-
 void ModMenuPopup::onDisableCheats(CCObject*) {
     m_pendingResetMode = ResetMode::Cheats;
     auto alert = FLAlertLayer::create(
@@ -318,14 +290,6 @@ void ModMenuPopup::FLAlert_Clicked(FLAlertLayer*, bool btn2) {
             for (const auto& opt : tab.options) {
                 Mod::get()->setSavedValue<bool>(opt.id, opt.defaultState);
             }
-        }
-        rebuildOptionsPage();
-    } else if (mode == ResetMode::Tab) {
-        if (m_activeTab < 0 || m_activeTab >= static_cast<int>(m_tabs.size())) {
-            return;
-        }
-        for (const auto& opt : m_tabs[m_activeTab].options) {
-            Mod::get()->setSavedValue<bool>(opt.id, opt.defaultState);
         }
         rebuildOptionsPage();
     } else if (mode == ResetMode::Cheats) {
