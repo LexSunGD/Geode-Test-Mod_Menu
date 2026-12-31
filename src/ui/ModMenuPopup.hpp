@@ -24,7 +24,6 @@ protected:
     enum class ResetMode {
         None,
         All,
-        Tab,
         Cheats
     };
 
@@ -52,7 +51,6 @@ protected:
     void onPrevPage(cocos2d::CCObject* sender);
     void onNextPage(cocos2d::CCObject* sender);
     void onResetAllDefaults(cocos2d::CCObject* sender);
-    void onResetTabDefaults(cocos2d::CCObject* sender);
     void onDisableCheats(cocos2d::CCObject* sender);
     void FLAlert_Clicked(FLAlertLayer* layer, bool btn2) override;
     void onToggleCheck(cocos2d::CCObject* sender);
